@@ -48,47 +48,48 @@ Most AI assistants are unsafe because they execute destructive mutations with bl
 ```mermaid
 flowchart TD
     subgraph VoiceClient["🎙️ Alexa+ Voice Ecosystem"]
-        User(["👷 SRE / Cloud Operator"])
+        User["👷 SRE / Cloud Operator"]
         Echo["🔊 Alexa+ Echo Show / Voice Terminal"]
-        User <-->|"Natural Voice Interaction"| Echo
+        User -->|"Voice Interaction"| Echo
+        Echo -->|"Voice Feedback"| User
     end
 
     subgraph TransportGateway["⚡ MCP Streamable HTTP Gateway (Port 8000)"]
         ASGI["Starlette ASGI / Uvicorn"]
         StreamHTTP["Streamable HTTP Transport (/mcp)<br>JSON-RPC 2.0 + Server-Sent Events"]
         WebUI["Control Room Dashboard (/)<br>Health API (/health)"]
-        Echo <==>|"Streamable HTTP (MCP 2025 Spec)"| StreamHTTP
+        Echo -->|"Streamable HTTP (MCP 2025 Spec)"| StreamHTTP
         StreamHTTP --> ASGI
         WebUI --> ASGI
     end
 
     subgraph ControlPlane["🛡️ Enterprise AI Control Plane"]
-        Gate{"PermissionGate<br>(Intercept & Validate)"}
-        Policy["PolicyEngine<br>(policies.yaml AST)"]
-        Audit["AuditStore<br>(SQLite WAL Engine)"]
-        RustCore["🦀 crates/console-core<br>(SIMD Parser & Merkle Ledger)"]
+        Gate{"PermissionGate<br>Intercept & Validate"}
+        Policy["PolicyEngine<br>policies.yaml AST"]
+        Audit["AuditStore<br>SQLite WAL Engine"]
+        RustCore["🦀 crates/console-core<br>SIMD Parser & Merkle Ledger"]
         ASGI --> Gate
-        Gate <-->|"Validate Rules"| Policy
-        Gate <-->|"Log Events & Traces"| Audit
-        Gate <-->|"Fast Hashing & Clustering"| RustCore
+        Gate -->|"Validate Rules"| Policy
+        Gate -->|"Log Events & Traces"| Audit
+        Gate -->|"Fast Hashing & Clustering"| RustCore
     end
 
     subgraph ToolSurfaces["🧰 Execution Tool Surfaces"]
-        Docs["📄 Document Control<br>create_doc | edit_section ⚠️<br>version_history | summarize_doc"]
-        Logs["📊 Log Analytics & SRE<br>ingest_logs | detect_anomalies<br>error_cluster | explain_incident"]
-        Memory["🧠 Context & Memory<br>remember | recall<br>session_context"]
-        Tasks["⚙️ Orchestration<br>create_task | list_tasks<br>chain (Dry-Run Planner)"]
+        Docs["📄 Document Control<br>create_doc, edit_section ⚠️<br>version_history, summarize_doc"]
+        Logs["📊 Log Analytics & SRE<br>ingest_logs, detect_anomalies<br>error_cluster, explain_incident"]
+        Memory["🧠 Context & Memory<br>remember, recall<br>session_context"]
+        Tasks["⚙️ Orchestration<br>create_task, list_tasks<br>chain Dry-Run Planner"]
     end
 
     subgraph StorageLayer["💾 Immutable Local Storage"]
-        DiskDocs["./data/docs/*.md<br>Version Tree (v1, v2...)"]
-        DB[("./data/console.db<br>SQLite WAL Engine")]
+        DiskDocs["./data/docs/*.md<br>Version Tree (v1, v2)"]
+        DB[("data/console.db<br>SQLite WAL Engine")]
     end
 
-    Gate -->|"Safe / Approved Tool Dispatch"| Docs
-    Gate -->|"Safe / Approved Tool Dispatch"| Logs
-    Gate -->|"Safe / Approved Tool Dispatch"| Memory
-    Gate -->|"Safe / Approved Tool Dispatch"| Tasks
+    Gate -->|"Safe / Approved Dispatch"| Docs
+    Gate -->|"Safe / Approved Dispatch"| Logs
+    Gate -->|"Safe / Approved Dispatch"| Memory
+    Gate -->|"Safe / Approved Dispatch"| Tasks
 
     Docs --> DiskDocs
     Logs --> DB

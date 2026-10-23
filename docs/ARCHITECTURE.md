@@ -9,43 +9,43 @@ This document details the architectural principles, transport protocols, cryptog
 Modern cloud operations and incident responses are fragmented across dashboards, command-line interfaces, and alerting channels. **Console** turns **Alexa+** into an autonomous, voice-driven operations cockpit by marrying conversational intelligence with an enterprise-grade AI Control Plane.
 
 ```mermaid
-flowchart TB
+flowchart TD
     subgraph VoiceOperator["🎙️ Voice & Client Layer"]
         VoiceUser["Operator (Speech / Audio)"]
         AlexaApp["Alexa+ Voice Assistant Interface"]
-        VoiceUser <-->|"Natural Language Dialogue"| AlexaApp
+        VoiceUser -->|"Voice Interaction"| AlexaApp
+        AlexaApp -->|"Voice Feedback"| VoiceUser
     end
 
     subgraph ProtocolLayer["⚡ Model Context Protocol (MCP 2025 Spec)"]
         StreamHttp["Streamable HTTP Transport (/mcp)<br>JSON-RPC 2.0 + Chunked SSE"]
         AsgiEngine["Starlette / Uvicorn ASGI Server (Port 8000)"]
-        AlexaApp <==>|"Streamable HTTP POST /mcp"| StreamHttp
+        AlexaApp -->|"Streamable HTTP POST /mcp"| StreamHttp
         StreamHttp --> AsgiEngine
     end
 
     subgraph ControlPlane["🛡️ Zero-Trust AI Control Plane"]
-        direction TB
-        Gatekeeper["PermissionGate (Call Interceptor)"]
-        PolicyAST["PolicyEngine (policies.yaml AST)"]
+        Gatekeeper{"PermissionGate<br>Call Interceptor"}
+        PolicyAST["PolicyEngine<br>policies.yaml AST"]
         MerkleLedger["AuditStore & Merkle Ledger (SHA-256)"]
-        RustCore["crates/console-core (Native Acceleration)"]
+        RustCore["crates/console-core<br>Native Acceleration"]
 
         AsgiEngine --> Gatekeeper
-        Gatekeeper <-->|"Rule Check"| PolicyAST
-        Gatekeeper <-->|"Seal Block"| MerkleLedger
-        Gatekeeper <-->|"SIMD & Anomaly"| RustCore
+        Gatekeeper -->|"Rule Check"| PolicyAST
+        Gatekeeper -->|"Seal Block"| MerkleLedger
+        Gatekeeper -->|"SIMD & Anomaly"| RustCore
     end
 
     subgraph Subsystems["⚙️ Subsystem Tool Surface"]
-        DocsEngine["Document Control<br>create_doc | edit_section ⚠️<br>version_history | summarize_doc"]
-        LogsEngine["Log Analytics & SRE<br>ingest_logs | detect_anomalies<br>error_cluster | explain_incident"]
-        MemoryEngine["Context & Memory<br>remember | recall<br>session_context"]
-        TaskEngine["Orchestration<br>create_task | list_tasks<br>chain (Dry-Run Planner)"]
+        DocsEngine["Document Control<br>create_doc, edit_section ⚠️<br>version_history, summarize_doc"]
+        LogsEngine["Log Analytics & SRE<br>ingest_logs, detect_anomalies<br>error_cluster, explain_incident"]
+        MemoryEngine["Context & Memory<br>remember, recall<br>session_context"]
+        TaskEngine["Orchestration<br>create_task, list_tasks<br>chain Dry-Run Planner"]
     end
 
     subgraph Storage["💾 Persistence Layer"]
-        DiskRepo["./data/docs/*.md<br>Version Tree (v1, v2...)"]
-        SqliteWAL[("./data/console.db<br>SQLite WAL Mode")]
+        DiskRepo["./data/docs/*.md<br>Version Tree (v1, v2)"]
+        SqliteWAL[("data/console.db<br>SQLite WAL Mode")]
     end
 
     Gatekeeper -->|"Approved Execution"| DocsEngine
