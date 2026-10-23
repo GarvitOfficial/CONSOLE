@@ -1,0 +1,20 @@
+[package]
+name = "console-core"
+version = "1.0.0"
+edition = "2021"
+authors = ["Console Contributors"]
+description = "High-performance native acceleration engine for Console AI Control Plane (SIMD Log Parsing, MinHash Clustering & Cryptographic Audit Chains)"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1.10"
+rayon = "1.10"
+thiserror = "1.0"
+
+[lib]
+name = "console_core"
+crate-type = ["cdylib", "rlib"]
