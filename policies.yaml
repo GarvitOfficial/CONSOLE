@@ -1,0 +1,23 @@
+# Console Policy Configuration
+# Used by the AI Control Plane (PolicyEngine & PermissionGate)
+version: "1.0"
+
+# Tools that require explicit human/voice approval before execution
+require_approval:
+  - edit_section
+  - delete_task
+  - drop_logs
+
+# Parameter-based policies or restrictions
+restrictions:
+  max_log_batch_size: 10000
+  restricted_doc_names:
+    - ".env"
+    - "credentials"
+    - "passwords"
+
+# Rate limits or safety flags
+safety:
+  enforce_audit: true
+  allow_dry_run_override: true
+  auto_approval_roles: []
